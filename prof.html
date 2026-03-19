@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cas Pratiques SIRH & IA — VERSION FORMATEUR</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --primary: #1e40af;
+    --primary-light: #3b82f6;
+    --primary-pale: #dbeafe;
+    --secondary: #059669;
+    --secondary-pale: #d1fae5;
+    --accent: #d97706;
+    --accent-pale: #fef3c7;
+    --danger: #dc2626;
+    --danger-pale: #fee2e2;
+    --purple: #7c3aed;
+    --purple-pale: #ede9fe;
+    --dark: #0f172a;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --bg: #f8fafc;
+    --white: #ffffff;
+    --shadow: 0 4px 6px -1px rgba(0,0,0,.08), 0 2px 4px -2px rgba(0,0,0,.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; font-size: 15px; }
+
+  /* HEADER */
+  .page-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #1e40af 100%);
+    color: white; padding: 48px 40px 40px; position: relative; overflow: hidden;
+  }
+  .page-header::before {
+    content:''; position:absolute; top:-60px; right:-60px; width:280px; height:280px;
+    background:radial-gradient(circle,rgba(59,130,246,.25) 0%,transparent 70%); border-radius:50%;
+  }
+  .page-header::after {
+    content:''; position:absolute; bottom:-40px; left:30%; width:180px; height:180px;
+    background:radial-gradient(circle,rgba(5,150,105,.15) 0%,transparent 70%); border-radius:50%;
+  }
+  .header-badge {
+    display:inline-block; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+    padding:4px 14px; border-radius:20px; font-size:12px; font-weight:600;
+    letter-spacing:.06em; text-transform:uppercase; margin-bottom:16px;
+  }
+  .page-header h1 { font-size:2rem; font-weight:700; line-height:1.2; margin-bottom:10px; }
+  .page-header p { font-size:14px; opacity:.75; max-width:560px; }
+  .header-meta { display:flex; gap:12px; margin-top:24px; flex-wrap:wrap; }
+  .meta-pill {
+    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18);
+    padding:6px 14px; border-radius:30px; font-size:12.5px; font-weight:500;
+  }
+
+  /* LAYOUT */
+  .container { max-width:980px; margin:0 auto; padding:36px 24px; }
+
+  /* TABS */
+  .tabs { display:flex; gap:4px; background:var(--border); border-radius:10px; padding:4px; margin-bottom:28px; }
+  .tab-btn {
+    flex:1; padding:9px 10px; border:none; border-radius:7px; background:transparent;
+    font-family:'Sora',sans-serif; font-size:12.5px; font-weight:600; color:var(--text-muted);
+    cursor:pointer; transition:all .2s; text-align:center;
+  }
+  .tab-btn.active { background:var(--white); color:var(--dark); box-shadow:var(--shadow); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+
+  /* CARD */
+  .card { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:28px; box-shadow:var(--shadow); margin-bottom:20px; }
+
+  /* SECTION TITLE */
+  .section-title { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+  .section-title .icon-bg { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .section-title h2 { font-size:1.2rem; font-weight:700; color:var(--dark); }
+  .section-title p { font-size:13px; color:var(--text-muted); margin-top:2px; }
+
+  /* BOXES */
+  .objectif-box { background:var(--primary-pale); border-left:4px solid var(--primary); border-radius:0 10px 10px 0; padding:14px 18px; margin-bottom:18px; font-size:13.5px; color:var(--primary); font-weight:500; }
+  .instruction-box { background:var(--accent-pale); border:1px solid #fde68a; border-radius:10px; padding:13px 17px; margin-bottom:20px; font-size:13px; color:#92400e; }
+
+  /* FAMILLE TAGS */
+  .famille-tag { display:inline-block; font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:2px 8px; border-radius:20px; margin-bottom:4px; }
+  .f1 { background:var(--primary-pale); color:var(--primary); }
+  .f2 { background:var(--secondary-pale); color:var(--secondary); }
+  .f3 { background:var(--purple-pale); color:var(--purple); }
+  .f4 { background:var(--accent-pale); color:var(--accent); }
+  .f5 { background:var(--danger-pale); color:var(--danger); }
+
+  /* PROGRESS */
+  .progress-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .progress-track { flex:1; height:7px; background:var(--border); border-radius:30px; overflow:hidden; margin:0 12px; }
+  .progress-fill { height:100%; border-radius:30px; background:linear-gradient(90deg,var(--secondary),#10b981); transition:width .4s; }
+  .score-label { font-size:13px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
+
+  /* ═══════════════════════ CAS 1 ═══════════════════════ */
+  /* Paginated matching — show 10 pairs at a time */
+  .round-indicator {
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--primary-pale); color:var(--primary);
+    padding:5px 14px; border-radius:20px; font-size:12px; font-weight:700;
+    margin-bottom:16px;
+  }
+  .matching-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media(max-width:620px){ .matching-grid{ grid-template-columns:1fr; } }
+  .col-title { font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px; }
+
+  .def-item {
+    background:var(--bg); border:1.5px solid var(--border); border-radius:10px;
+    padding:11px 14px; margin-bottom:7px; font-size:12.5px; cursor:pointer;
+    transition:all .18s;
+  }
+  .def-item:hover { border-color:var(--primary-light); background:#f0f7ff; }
+  .def-item.selected { border-color:var(--primary); background:var(--primary-pale); }
+  .def-item.matched-ok { border-color:var(--secondary); background:var(--secondary-pale); cursor:default; }
+  .def-item.matched-err { border-color:var(--danger); background:var(--danger-pale); animation:shake .3s; }
+
+  .term-item {
+    background:var(--dark); color:white; border:2px solid transparent;
+    border-radius:10px; padding:9px 14px; margin-bottom:7px;
+    font-size:12.5px; font-family:'JetBrains Mono',monospace; font-weight:600;
+    cursor:pointer; transition:all .18s;
+  }
+  .term-item:hover { border-color:var(--primary-light); background:#1e3a5f; }
+  .term-item.selected { border-color:#60a5fa; background:#1e3a5f; }
+  .term-item.used { opacity:.35; cursor:default; pointer-events:none; }
+
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+  .round-nav { display:flex; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
+
+  /* ═══════════════════════ CAS 2 ═══════════════════════ */
+  .situation-table { width:100%; border-collapse:separate; border-spacing:0 7px; }
+  .situation-table thead th { font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--text-muted); padding:0 12px 6px; text-align:left; }
+  .situation-row td { padding:13px 14px; background:var(--white); border:1.5px solid var(--border); vertical-align:top; font-size:13px; }
+  .situation-row td:first-child { border-radius:10px 0 0 10px; border-right:none; width:60%; line-height:1.6; }
+  .situation-row td:last-child { border-radius:0 10px 10px 0; border-left:none; width:40%; }
+  .situation-row.correct td { border-color:var(--secondary); }
+  .situation-row.incorrect td { border-color:var(--danger); }
+  .intrus-badge { display:inline-block; background:var(--accent); color:white; font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; letter-spacing:.05em; text-transform:uppercase; margin-bottom:5px; }
+
+  .term-select {
+    width:100%; padding:8px 30px 8px 11px; border:1.5px solid var(--border); border-radius:8px;
+    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;
+    color:var(--dark); background:var(--bg); cursor:pointer; appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 9px center; transition:border-color .15s;
+  }
+  .term-select:focus { outline:none; border-color:var(--primary-light); }
+  .term-select.correct { border-color:var(--secondary); background-color:var(--secondary-pale); color:#065f46; }
+  .term-select.incorrect { border-color:var(--danger); background-color:var(--danger-pale); color:#991b1b; }
+  .feedback-row { margin-top:6px; font-size:12px; font-weight:500; display:none; }
+  .feedback-row.show { display:block; }
+  .feedback-row.ok { color:var(--secondary); }
+  .feedback-row.err { color:var(--danger); }
+
+  /* ═══════════════════════ CAS 3 ═══════════════════════ */
+  .qcm-item { background:var(--white); border:1.5px solid var(--border); border-radius:12px; padding:18px; margin-bottom:12px; }
+  .qcm-item p { font-size:13.5px; font-weight:500; margin-bottom:11px; line-height:1.6; }
+  .qcm-choices { display:flex; gap:9px; }
+  .choice-btn {
+    padding:8px 20px; border:1.5px solid var(--border); border-radius:8px;
+    background:var(--bg); font-family:'Sora',sans-serif; font-size:13px; font-weight:600;
+    cursor:pointer; transition:all .15s; color:var(--text);
+  }
+  .choice-btn:hover { border-color:var(--primary-light); background:#f0f7ff; }
+  .choice-btn.selected-ok { background:var(--secondary-pale); border-color:var(--secondary); color:var(--secondary); }
+  .choice-btn.selected-err { background:var(--danger-pale); border-color:var(--danger); color:var(--danger); }
+  .choice-btn.disabled { opacity:.5; cursor:default; pointer-events:none; }
+  .qcm-feedback { margin-top:11px; padding:10px 14px; border-radius:8px; font-size:12.5px; display:none; line-height:1.55; }
+  .qcm-feedback.show { display:block; }
+  .qcm-feedback.ok { background:var(--secondary-pale); color:#065f46; border-left:3px solid var(--secondary); }
+  .qcm-feedback.err { background:var(--danger-pale); color:#991b1b; border-left:3px solid var(--danger); }
+
+  /* BUTTONS */
+  .btn { display:inline-flex; align-items:center; gap:7px; padding:9px 20px; border-radius:8px; font-family:'Sora',sans-serif; font-size:13px; font-weight:600; cursor:pointer; border:none; transition:all .18s; }
+  .btn-primary { background:var(--primary); color:white; }
+  .btn-primary:hover { background:#1e3a8a; }
+  .btn-ghost { background:transparent; border:1.5px solid var(--border); color:var(--text); }
+  .btn-ghost:hover { background:var(--bg); border-color:var(--primary-light); }
+  .btn-sm { padding:6px 14px; font-size:12px; }
+  .actions-row { display:flex; gap:9px; margin-top:18px; flex-wrap:wrap; align-items:center; }
+
+  /* RESULT */
+  .result-panel { background:linear-gradient(135deg,#0f172a,#1e3a5f); color:white; border-radius:14px; padding:22px 26px; margin-top:18px; display:none; }
+  .result-panel.show { display:block; }
+  .result-panel h3 { font-size:1.05rem; margin-bottom:6px; }
+  .result-panel p { font-size:13px; opacity:.85; margin-top:5px; }
+  .result-score { font-size:2.2rem; font-weight:700; color:#34d399; }
+
+  .corrige-answer { font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700; color:var(--secondary); background:var(--secondary-pale); display:inline-block; padding:1px 9px; border-radius:20px; margin-top:4px; }
+
+  /* TERMS BANK */
+  .terms-bank { background:var(--bg); border:1.5px dashed var(--border); border-radius:10px; padding:14px 16px; margin-bottom:18px; }
+  .terms-bank-title { font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:9px; letter-spacing:.05em; text-transform:uppercase; }
+  .terms-bank-grid { display:flex; flex-wrap:wrap; gap:6px; }
+  .term-chip { font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:600; background:var(--dark); color:white; padding:3px 10px; border-radius:20px; }
+
+  /* GLOSSARY STRIP */
+  .glossary-strip { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; margin-bottom:24px; }
+  .gloss-card { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .gloss-term { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:var(--dark); margin-bottom:4px; }
+  .gloss-def { font-size:11.5px; color:var(--text-muted); line-height:1.5; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="header-badge" style="background:rgba(217,119,6,.3);border-color:rgba(217,119,6,.5)">🔑 Version Formateur — Accès complet</div>
+  <h1>📚 Cas Pratiques — 50 Termes Experts</h1>
+  <p>Version formateur : corrigés accessibles à tout moment, glossaire toujours visible, boutons de révélation actifs. À ne pas distribuer aux étudiants.</p>
+  <div class="header-meta">
+    <div class="meta-pill" style="background:rgba(217,119,6,.2);border-color:rgba(217,119,6,.4)">🔑 Formateur</div>
+    <div class="meta-pill">⏱ ~35 min</div>
+    <div class="meta-pill">🎯 3 cas pratiques</div>
+    <div class="meta-pill">📋 50 termes</div>
+    <div class="meta-pill">👁 Corrigés visibles</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('cas1',this)">🧩 Cas 1 — Correspondance</button>
+    <button class="tab-btn" onclick="switchTab('cas2',this)">🔍 Cas 2 — Identification</button>
+    <button class="tab-btn" onclick="switchTab('cas3',this)">✅ Cas 3 — Vrai / Faux</button>
+    <button class="tab-btn" onclick="switchTab('glossaire',this)">📖 Glossaire</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       CAS 1 — CORRESPONDANCE (5 rounds × 10)
+  ════════════════════════════════════════ -->
+  <div id="cas1" class="tab-content active">
+    <div class="card">
+      <div class="section-title">
+        <div class="icon-bg" style="background:#dbeafe">🧩</div>
+        <div>
+          <h2>Cas Pratique 1 — Correspondance Définitions / Concepts</h2>
+          <p>50 termes répartis en 5 rounds de 10 paires. Associez chaque définition au terme exact.</p>
+        </div>
+      </div>
+      <div class="objectif-box">
+        🎯 <strong>Objectif :</strong> Maîtriser la définition précise de chaque concept clé. Cliquez d'abord sur un <strong>terme</strong> (colonne droite) puis sur la <strong>définition</strong> correspondante (colonne gauche).
+      </div>
+      <div class="instruction-box">
+        ✍️ <strong>Consigne :</strong> 5 rounds de 10 paires. Terminez un round pour passer au suivant. Score cumulé sur 50.
+      </div>
+
+      <div id="c1-round-badge" class="round-indicator">🏁 Round 1 / 5</div>
+
+      <div class="progress-row">
+        <span class="score-label">Score total : <span id="c1-score">0</span> / 50</span>
+        <div class="progress-track"><div class="progress-fill" id="c1-bar" style="width:0%"></div></div>
+        <span style="font-size:12px;color:var(--text-muted)" id="c1-pct">0%</span>
+      </div>
+
+      <div class="matching-grid" style="margin-top:16px">
+        <div><div class="col-title">📋 Définitions</div><div id="def-list"></div></div>
+        <div><div class="col-title">🏷️ Termes</div><div id="term-list"></div></div>
+      </div>
+
+      <div class="round-nav">
+        <button class="btn btn-primary btn-sm" onclick="revealRound()">👁 Révéler ce round</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetCas1()">↺ Tout recommencer</button>
+        <span id="c1-round-msg" style="font-size:12px;color:var(--text-muted)"></span>
+      </div>
+
+      <div class="result-panel" id="res1">
+        <h3>🏆 Résultat final — 5 rounds complétés</h3>
+        <div class="result-score" id="res1-score"></div>
+        <p id="res1-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       CAS 2 — IDENTIFICATION (20 situations)
+  ════════════════════════════════════════ -->
+  <div id="cas2" class="tab-content">
+    <div class="card">
+      <div class="section-title">
+        <div class="icon-bg" style="background:#d1fae5">🔍</div>
+        <div>
+          <h2>Cas Pratique 2 — Identification dans des Situations Concrètes</h2>
+          <p>20 situations d'entreprises réelles — dont 3 intruses à détecter.</p>
+        </div>
+      </div>
+      <div class="objectif-box" style="background:var(--secondary-pale);border-left-color:var(--secondary);color:#065f46">
+        🎯 <strong>Objectif :</strong> Mobiliser le vocabulaire en contexte professionnel réel. Trois situations sont <strong>intruses</strong> 🔍 : elles ne correspondent à aucun concept de la liste. Les identifier fait partie de l'évaluation.
+      </div>
+      <div class="instruction-box">
+        ✍️ <strong>Consigne :</strong> Sélectionnez dans chaque liste déroulante le concept illustré. Pour les situations intruses, choisissez <strong>"🔍 Situation intruse"</strong>.
+      </div>
+
+      <div class="terms-bank">
+        <div class="terms-bank-title">📦 Banque de termes (50 concepts)</div>
+        <div class="terms-bank-grid" id="bank2"></div>
+      </div>
+
+      <div class="progress-row" style="margin-bottom:14px">
+        <span class="score-label">Score : <span id="c2-score">0</span> / 20</span>
+        <div class="progress-track"><div class="progress-fill" id="c2-bar" style="width:0%"></div></div>
+        <span style="font-size:12px;color:var(--text-muted)" id="c2-pct">0%</span>
+      </div>
+
+      <table class="situation-table">
+        <thead><tr><th>🏢 Situation en entreprise</th><th>📌 Concept associé</th></tr></thead>
+        <tbody id="sit-body"></tbody>
+      </table>
+
+      <div class="actions-row">
+        <button class="btn btn-primary" onclick="revealAll2()">👁 Voir le corrigé</button>
+        <button class="btn btn-ghost" onclick="resetCas2()">↺ Recommencer</button>
+      </div>
+      <div class="result-panel" id="res2">
+        <h3>🏆 Résultat final</h3>
+        <div class="result-score" id="res2-score"></div>
+        <p id="res2-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       CAS 3 — VRAI / FAUX (15 affirmations)
+  ════════════════════════════════════════ -->
+  <div id="cas3" class="tab-content">
+    <div class="card">
+      <div class="section-title">
+        <div class="icon-bg" style="background:#ede9fe">✅</div>
+        <div>
+          <h2>Cas Pratique 3 — Affirmations Managériales Vrai / Faux</h2>
+          <p>15 affirmations couvrant l'ensemble des 5 familles de termes.</p>
+        </div>
+      </div>
+      <div class="objectif-box" style="background:var(--purple-pale);border-left-color:var(--purple);color:var(--purple)">
+        🎯 <strong>Objectif :</strong> Développer l'esprit critique sur des affirmations professionnelles courantes. Niveau Bloom : <strong>Analyse & Évaluation</strong>.
+      </div>
+      <div class="instruction-box">
+        ✍️ <strong>Consigne :</strong> Indiquez si chaque affirmation est <strong>Vraie ✅</strong> ou <strong>Fausse ❌</strong>. Une explication détaillée s'affiche après chaque réponse.
+      </div>
+
+      <div class="progress-row" style="margin-bottom:18px">
+        <span class="score-label">Score : <span id="c3-score">0</span> / 15</span>
+        <div class="progress-track"><div class="progress-fill" id="c3-bar" style="width:0%"></div></div>
+        <span style="font-size:12px;color:var(--text-muted)" id="c3-pct">0%</span>
+      </div>
+
+      <div id="qcm-list"></div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary" onclick="revealAll3()">👁 Voir le corrigé complet</button>
+        <button class="btn btn-ghost" onclick="resetCas3()">↺ Recommencer</button>
+      </div>
+      <div class="result-panel" id="res3">
+        <h3>🏆 Résultat final</h3>
+        <div class="result-score" id="res3-score"></div>
+        <p id="res3-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       GLOSSAIRE
+  ════════════════════════════════════════ -->
+  <div id="glossaire" class="tab-content">
+    <div class="card">
+      <div class="section-title">
+        <div class="icon-bg" style="background:#fef3c7">📖</div>
+        <div>
+          <h2>Glossaire complet — 50 termes</h2>
+          <p>Référence rapide pour révision ou usage en séance.</p>
+        </div>
+      </div>
+      <div id="gloss-content"></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  50 PAIRS — all terms + definitions
+// ═══════════════════════════════════════════════════════
+const ALL_PAIRS = [
+  // FAMILLE 1 — Architecture (10)
+  { term:"SI", fam:"f1", famLabel:"Architecture",
+    def:"Ensemble organisé de ressources (humaines, matérielles, logicielles, données) permettant de collecter, stocker, traiter et diffuser l'information nécessaire au fonctionnement d'une organisation." },
+  { term:"SIRH", fam:"f1", famLabel:"Architecture",
+    def:"Ensemble d'outils numériques interconnectés permettant de centraliser les données RH, automatiser les processus administratifs, faciliter la prise de décision et améliorer l'expérience collaborateur." },
+  { term:"Core RH", fam:"f1", famLabel:"Architecture",
+    def:"Module socle d'un SIRH regroupant le dossier collaborateur 360°, la gestion administrative du personnel et le portail salarié en self-service." },
+  { term:"ATS", fam:"f1", famLabel:"Architecture",
+    def:"Applicant Tracking System : outil de gestion du recrutement permettant la multi-diffusion des offres, le tri automatique des CVs et le suivi du pipeline de candidatures." },
+  { term:"LMS", fam:"f1", famLabel:"Architecture",
+    def:"Learning Management System : plateforme dédiée à la gestion de la formation — catalogue, parcours pédagogiques personnalisés, évaluations à chaud et à froid." },
+  { term:"PMS", fam:"f1", famLabel:"Architecture",
+    def:"Performance Management System : module de pilotage de la performance — entretiens annuels digitalisés, objectifs SMART suivis en continu, feedback 360°." },
+  { term:"GTA", fam:"f1", famLabel:"Architecture",
+    def:"Gestion des Temps et Absences : module SIRH dédié à la gestion des plannings, pointages, absences, congés et calcul des heures supplémentaires." },
+  { term:"ERP", fam:"f1", famLabel:"Architecture",
+    def:"Enterprise Resource Planning : progiciel de gestion intégré qui connecte l'ensemble des fonctions de l'entreprise (Finance, RH, Production, Achats) dans un système d'information unifié." },
+  { term:"API", fam:"f1", famLabel:"Architecture",
+    def:"Application Programming Interface : interface technique standardisée permettant à deux systèmes de s'échanger des données automatiquement, sans ressaisie manuelle." },
+  { term:"SaaS", fam:"f1", famLabel:"Architecture",
+    def:"Software as a Service : modèle de distribution logicielle hébergé dans le cloud par l'éditeur, accessible en abonnement sans infrastructure interne à maintenir (ex. Workday, SAP SuccessFactors)." },
+
+  // FAMILLE 2 — Processus & Automatisation (12)
+  { term:"Processus RH", fam:"f2", famLabel:"Processus",
+    def:"Ensemble d'activités coordonnées qui transforment des entrées (inputs) en sorties (outputs) à valeur ajoutée, caractérisé par sa répétabilité, sa mesurabilité et son orientation vers la valeur client." },
+  { term:"Workflow", fam:"f2", famLabel:"Processus",
+    def:"Enchaînement automatisé d'étapes déclenchées par un événement et des règles prédéfinies (ex. : validation d'une absence → notification manager → mise à jour planning)." },
+  { term:"Automatisation", fam:"f2", famLabel:"Processus",
+    def:"Ensemble de technologies visant à remplacer les tâches manuelles et répétitives par des systèmes automatisés, libérant du temps RH pour les missions à valeur ajoutée." },
+  { term:"Trigger", fam:"f2", famLabel:"Processus",
+    def:"Événement déclencheur d'une automatisation : fait précis (soumission d'un formulaire, signature d'un contrat) qui active automatiquement une séquence d'actions préprogrammées." },
+  { term:"No-code / Low-code", fam:"f2", famLabel:"Processus",
+    def:"Approche de développement d'automatisations accessible aux non-développeurs, reposant sur des interfaces visuelles par glisser-déposer, sans écrire de code (ou très peu)." },
+  { term:"Scénario d'automatisation", fam:"f2", famLabel:"Processus",
+    def:"Ensemble de modules connectés dans un outil (Make, Zapier) reproduisant un processus RH de bout en bout — collecte, traitement, notification, archivage — sans intervention humaine." },
+  { term:"Make (ex-Integromat)", fam:"f2", famLabel:"Processus",
+    def:"Outil d'automatisation visuelle no-code permettant de connecter des applications et créer des scénarios automatisés complexes via une interface graphique." },
+  { term:"DSN", fam:"f2", famLabel:"Processus",
+    def:"Déclaration Sociale Nominative : obligation légale mensuelle transmettant les données de paie des salariés aux organismes de protection sociale (URSSAF, retraite, prévoyance) directement depuis le logiciel de paie." },
+  { term:"Self-service RH", fam:"f2", famLabel:"Processus",
+    def:"Portail numérique permettant aux collaborateurs et managers de gérer eux-mêmes leurs démarches RH en toute autonomie : congés, documents, bulletin de paie, mise à jour des informations." },
+  { term:"Onboarding", fam:"f2", famLabel:"Processus",
+    def:"Processus structuré d'intégration d'un nouveau collaborateur, couvrant de J-30 à J+90 : accueil, remise des outils, découverte de la culture, premières formations et suivi managérial." },
+  { term:"Offboarding", fam:"f2", famLabel:"Processus",
+    def:"Processus structuré de sortie d'un collaborateur : clôture des accès, transfert de compétences, entretien de départ, solde de tout compte — miroir de l'onboarding." },
+  { term:"BPMN", fam:"f2", famLabel:"Processus",
+    def:"Business Process Model and Notation : norme internationale de représentation graphique des processus, lisible à la fois par les équipes métier et les équipes IT (swimlanes, événements, passerelles)." },
+
+  // FAMILLE 3 — Data & Analytics (10)
+  { term:"Data RH", fam:"f3", famLabel:"Analytics",
+    def:"Information brute, factuelle et mesurable collectée via les outils RH — données administratives, organisationnelles, de performance, d'engagement — servant de matière première à l'analytics." },
+  { term:"People Analytics", fam:"f3", famLabel:"Analytics",
+    def:"Exploitation stratégique et analytique des données RH pour éclairer la prise de décision managériale, mesurer la performance et anticiper les évolutions du capital humain." },
+  { term:"Analytics descriptif", fam:"f3", famLabel:"Analytics",
+    def:"Premier niveau d'analyse data RH qui répond à 'Que s'est-il passé ?' en produisant des KPI, rapports et tableaux de bord historiques." },
+  { term:"Analytics diagnostique", fam:"f3", famLabel:"Analytics",
+    def:"Deuxième niveau d'analyse RH qui répond à 'Pourquoi cela s'est-il passé ?' en cherchant les causes racines d'un phénomène (ex. : pourquoi le turnover a-t-il augmenté dans ce service ?)." },
+  { term:"Analytics prédictif", fam:"f3", famLabel:"Analytics",
+    def:"Troisième niveau d'analyse RH basé sur l'IA/ML qui répond à 'Que va-t-il se passer ?' — notamment pour prévoir le turnover, l'absentéisme ou les besoins en compétences." },
+  { term:"Analytics prescriptif", fam:"f3", famLabel:"Analytics",
+    def:"Niveau supérieur d'analyse RH : l'IA recommande des actions concrètes à mener — 'Que doit-on faire ?' — en simulant plusieurs scénarios et leurs impacts avant déploiement." },
+  { term:"KPI RH", fam:"f3", famLabel:"Analytics",
+    def:"Indicateur Clé de Performance RH : donnée quantitative permettant de mesurer l'efficacité d'un processus ou d'une politique RH (ex. taux de turnover, délai moyen de recrutement, taux d'absentéisme)." },
+  { term:"Big Data RH", fam:"f3", famLabel:"Analytics",
+    def:"Outils et méthodes permettant d'analyser des volumes massifs et variés de données RH (structurées et non structurées) pour en extraire des insights stratégiques." },
+  { term:"Base de données RH", fam:"f3", famLabel:"Analytics",
+    def:"Référentiel centralisé et structuré de l'ensemble des informations collaborateurs, socle technique de tout SIRH moderne garantissant l'unicité et la fiabilité des données." },
+  { term:"ROI SIRH", fam:"f3", famLabel:"Analytics",
+    def:"Retour sur Investissement d'un projet SIRH : mesure quantifiée des gains (temps, coûts, erreurs) par rapport aux coûts d'investissement et de déploiement (ROI moyen : ×2,5 sur 3 ans)." },
+
+  // FAMILLE 4 — IA & Prompting (10)
+  { term:"IA générative", fam:"f4", famLabel:"IA & Prompting",
+    def:"Technologie d'intelligence artificielle capable de créer du contenu original (texte, code, image, audio) à partir d'instructions en langage naturel (ex. ChatGPT, Claude, Gemini, Mistral)." },
+  { term:"LLM", fam:"f4", famLabel:"IA & Prompting",
+    def:"Large Language Model : modèle de langage de grande taille entraîné sur d'immenses corpus textuels, capable de comprendre et générer du langage naturel avec un haut niveau de cohérence (ex. GPT-4, Claude 3)." },
+  { term:"Prompt", fam:"f4", famLabel:"IA & Prompting",
+    def:"Instruction structurée donnée à une IA générative pour orienter sa réponse. Sa qualité détermine directement la qualité du résultat — composé idéalement de 5 piliers : Contexte, Tâche, Format, Contraintes, Exemple." },
+  { term:"Les 5 Piliers du prompt", fam:"f4", famLabel:"IA & Prompting",
+    def:"Méthode de structuration d'un prompt efficace : 1.Contexte (qui parle, pour qui) 2.Tâche (verbe d'action précis) 3.Format (tableau, texte, liste) 4.Contraintes (longueur, ton, conformité) 5.Exemple (optionnel mais puissant)." },
+  { term:"IA prédictive", fam:"f4", famLabel:"IA & Prompting",
+    def:"Application de l'IA/ML qui anticipe des comportements futurs en analysant des données historiques (ex. : prédiction du risque de turnover, détection de l'absentéisme précoce, anticipation des besoins en recrutement)." },
+  { term:"Biais algorithmique", fam:"f4", famLabel:"IA & Prompting",
+    def:"Distorsion involontaire dans les décisions d'un algorithme RH, liée aux données d'entraînement reflétant des discriminations historiques (ex. : un ATS favorisant les profils masculins issus de grandes écoles)." },
+  { term:"NLP", fam:"f4", famLabel:"IA & Prompting",
+    def:"Natural Language Processing (Traitement Automatique du Langage) : branche de l'IA permettant aux machines de comprendre et traiter le langage humain — utilisé dans les ATS, chatbots RH et analyses de feedback." },
+  { term:"OCR", fam:"f4", famLabel:"IA & Prompting",
+    def:"Optical Character Recognition : technologie de reconnaissance optique de caractères permettant de convertir automatiquement des documents scannés en données exploitables (ex. traitement des notes de frais)." },
+  { term:"Chatbot RH", fam:"f4", famLabel:"IA & Prompting",
+    def:"Agent conversationnel intelligent intégré au SIRH, capable de répondre aux questions courantes des collaborateurs (solde congés, procédures RH) en langage naturel, disponible 24h/7j." },
+  { term:"Prompt Magic", fam:"f4", famLabel:"IA & Prompting",
+    def:"Technique de prompting consistant à demander d'abord à l'IA de poser des questions de clarification avant d'agir — 'Pose-moi des questions te permettant d'être sûr à 95% de réussir ta mission'." },
+
+  // FAMILLE 5 — Conformité & Stratégie (8)
+  { term:"RGPD", fam:"f5", famLabel:"Conformité",
+    def:"Règlement Général sur la Protection des Données : cadre légal européen encadrant la collecte, le traitement et le stockage des données personnelles. Son Article 22 régit spécifiquement les décisions RH automatisées." },
+  { term:"GEPP", fam:"f5", famLabel:"Conformité",
+    def:"Gestion des Emplois et Parcours Professionnels : démarche stratégique d'anticipation des besoins en compétences à 3-5 ans, obligatoire pour les entreprises +300 salariés, intégrant recrutement, formation et mobilité interne." },
+  { term:"PCA", fam:"f5", famLabel:"Conformité",
+    def:"Plan de Continuité d'Activité : dispositif organisationnel garantissant le maintien des activités RH critiques pendant une crise ou un incident majeur (cyberattaque, sinistre)." },
+  { term:"PRA", fam:"f5", famLabel:"Conformité",
+    def:"Plan de Reprise d'Activité : ensemble de procédures permettant de rétablir les systèmes SIRH après un incident informatique, avec un objectif de délai défini (RTO)." },
+  { term:"RTO / RPO", fam:"f5", famLabel:"Conformité",
+    def:"Recovery Time Objective / Recovery Point Objective : indicateurs de résilience informatique mesurant respectivement le délai maximal de rétablissement d'un système et la quantité maximale de données perdues tolérée." },
+  { term:"Éditeur SIRH", fam:"f5", famLabel:"Conformité",
+    def:"Entreprise éditant et commercialisant une solution SIRH sur le marché (ex. SAP, Oracle, Workday, Cegid/Talentsoft, Cegedim). À distinguer de l'intégrateur qui déploie la solution chez le client." },
+  { term:"Audit trail", fam:"f5", famLabel:"Conformité",
+    def:"Journal de traçabilité exhaustif enregistrant toutes les actions effectuées dans le SIRH (qui a fait quoi, quand, sur quelle donnée) — exigence légale RGPD et outil de contrôle interne." },
+  { term:"DUERP numérique", fam:"f5", famLabel:"Conformité",
+    def:"Document Unique d'Évaluation des Risques Professionnels : obligatoire pour toute entreprise, il recense les risques pour la santé et sécurité des salariés — de plus en plus intégré et automatisé dans les SIRH modernes." },
+];
+
+// ═══════════════════════════════════════════════════════
+//  SITUATIONS (20 — dont 3 intruses)
+// ═══════════════════════════════════════════════════════
+const SITUATIONS = [
+  { sit:"Le DRH de Michelin utilise Claude pour générer en 3 minutes un compte-rendu structuré d'un comité de direction RH à partir de notes brutes.", ans:"IA générative", intrus:false },
+  { sit:"Chez LVMH, un scénario Make orchestre la création automatique du dossier IT, l'envoi du kit de bienvenue et la notification du manager dès signature du contrat.", ans:"Onboarding", intrus:false },
+  { sit:"La DRH de BNP Paribas modifie la politique de rémunération variable après consultation des partenaires sociaux, en dehors de tout outil numérique.", ans:"INTRUS", intrus:true },
+  { sit:"Chez Air France, chaque collaborateur peut consulter ses bulletins de paie, poser ses congés et mettre à jour ses informations depuis son smartphone.", ans:"Self-service RH", intrus:false },
+  { sit:"L'algorithme de tri des CVs d'un cabinet de conseil sélectionne systématiquement moins de profils féminins, sans que personne ne l'ait programmé ainsi.", ans:"Biais algorithmique", intrus:false },
+  { sit:"La CNIL sanctionne une ETI pour avoir conservé les données de 12 000 candidats non retenus depuis 8 ans, sans base légale ni information des personnes.", ans:"RGPD", intrus:false },
+  { sit:"Le consultant RH de Capgemini connecte Workday à Silae en quelques paramétrages : les données de paie se synchronisent sans aucune ressaisie manuelle.", ans:"API", intrus:false },
+  { sit:"La responsable formation de Sanofi suit en temps réel les taux de complétion des e-learnings et programme automatiquement les évaluations à froid à J+30.", ans:"LMS", intrus:false },
+  { sit:"L'outil RH de Renault prédit avec 82% de précision les collaborateurs susceptibles de démissionner dans les 6 prochains mois.", ans:"Analytics prédictif", intrus:false },
+  { sit:"Chez Decathlon, chaque manager suit mensuellement le taux de turnover, le délai moyen de recrutement et l'absentéisme pour piloter sa stratégie RH.", ans:"KPI RH", intrus:false },
+  { sit:"Un groupe hôtelier déploie un nouveau SIRH sans consulter les utilisateurs finaux ni former les managers — le taux d'adoption atteint 18% à 6 mois.", ans:"INTRUS", intrus:true },
+  { sit:"Une chargée RH automatise ses relances de candidats non retenus via une interface visuelle glisser-déposer, sans écrire une seule ligne de code.", ans:"No-code / Low-code", intrus:false },
+  { sit:"Dès qu'un formulaire d'onboarding est validé dans le SIRH, une série d'actions se déclenche automatiquement : création de compte, email, badge.", ans:"Trigger", intrus:false },
+  { sit:"La DRH d'Orange structure ses besoins en compétences à horizon 5 ans et déploie un plan de formation et de mobilité pour anticiper les évolutions métiers.", ans:"GEPP", intrus:false },
+  { sit:"Un Responsable Recrutement chez Sodexo décrit précisément à Claude son contexte (DRH, secteur), la tâche attendue, le format et les contraintes.", ans:"Prompt", intrus:false },
+  { sit:"La DSI d'un groupe industriel sélectionne SAP SuccessFactors, hébergé et maintenu par l'éditeur, accessible depuis n'importe quel navigateur.", ans:"SaaS", intrus:false },
+  { sit:"Le SIRH de Peugeot enregistre automatiquement chaque modification de données collaborateur : qui a modifié quoi, à quelle heure, depuis quel poste.", ans:"Audit trail", intrus:false },
+  { sit:"La responsable RH d'une startup analyse pourquoi l'absentéisme a bondi de 40% en mars dans l'équipe production, en croisant données de planning et évaluations.", ans:"Analytics diagnostique", intrus:false },
+  { sit:"Un manager Carrefour constate que son collaborateur remet ses clés, son badge et son matériel selon un processus structuré incluant un entretien de départ.", ans:"Offboarding", intrus:false },
+  { sit:"Le PDG d'une PME réunit ses actionnaires pour présenter la stratégie de croissance à 3 ans, sans lien avec les processus RH digitaux.", ans:"INTRUS", intrus:true },
+];
+
+// ═══════════════════════════════════════════════════════
+//  QCM VRAI/FAUX (15)
+// ═══════════════════════════════════════════════════════
+const QCM = [
+  { q:"Un SIRH en mode SaaS impose à l'entreprise de maintenir ses propres serveurs et de gérer elle-même les mises à jour logicielles.", ans:false,
+    expl:"FAUX. Le mode SaaS signifie que l'éditeur héberge et maintient la solution dans le cloud. L'entreprise accède au SIRH via abonnement, sans infrastructure interne à gérer. C'est l'un des principaux avantages de Workday, SAP SuccessFactors ou Cegid." },
+  { q:"L'Article 22 du RGPD encadre spécifiquement les décisions entièrement automatisées ayant un effet significatif sur les personnes, comme le scoring IA d'un candidat.", ans:true,
+    expl:"VRAI. L'Article 22 du RGPD protège les individus contre les décisions exclusivement automatisées. En recrutement IA, l'entreprise doit prévoir un droit de recours humain, informer les candidats du traitement et pouvoir expliquer la décision." },
+  { q:"L'Analytics descriptif répond à la question 'Que va-t-il se passer ?' en anticipant les comportements futurs comme le turnover.", ans:false,
+    expl:"FAUX. L'Analytics descriptif répond à 'Que s'est-il passé ?' — il produit des KPI et tableaux de bord historiques. C'est l'Analytics prédictif (niveau 3) qui anticipe les comportements futurs grâce à l'IA/ML. L'Analytics diagnostique (niveau 2) explique les causes." },
+  { q:"Un trigger dans Make ou Zapier est l'événement déclencheur qui active automatiquement un scénario d'automatisation.", ans:true,
+    expl:"VRAI. C'est le principe fondamental de l'automatisation événementielle : un trigger (réception d'un CV, signature d'un contrat, validation d'un formulaire) active la séquence d'actions préprogrammée, sans aucune intervention humaine." },
+  { q:"La People Analytics se limite à produire des tableaux de bord RH pour présenter des données passées à la direction.", ans:false,
+    expl:"FAUX. La People Analytics couvre 4 niveaux : descriptif, diagnostique, prédictif et prescriptif. Elle va bien au-delà du reporting pour recommander des actions concrètes via l'IA. L'objectif est la prise de décision stratégique data-driven." },
+  { q:"Dans la méthode des 5 Piliers, le pilier 'Exemple' est optionnel mais peut significativement améliorer la qualité de la réponse d'une IA générative.", ans:true,
+    expl:"VRAI. Le 5e pilier (Exemple) est optionnel mais puissant : fournir un modèle de référence aide l'IA à aligner son output sur le style, le format et le niveau d'expertise attendus. Il réduit généralement de 50-80% les itérations nécessaires." },
+  { q:"Un ATS (Applicant Tracking System) est le module SIRH qui gère les entretiens annuels et les objectifs de performance des collaborateurs.", ans:false,
+    expl:"FAUX. L'ATS est dédié au recrutement : multi-diffusion des offres, tri automatique des CVs, suivi du pipeline candidats. La gestion de la performance (entretiens annuels, objectifs SMART) relève du PMS — Performance Management System." },
+  { q:"L'ERP et le SIRH sont deux concepts identiques : un ERP est simplement un SIRH destiné aux grandes entreprises.", ans:false,
+    expl:"FAUX. L'ERP est un progiciel de gestion INTÉGRÉ couvrant toutes les fonctions de l'entreprise (Finance, RH, Production, Achats). Le SIRH est spécifiquement centré sur les Ressources Humaines. Un SIRH peut être un module d'un ERP (ex. SAP HCM) ou une solution autonome (ex. Workday)." },
+  { q:"Une API permet à un SIRH de communiquer avec un logiciel de paie externe en temps réel, évitant toute ressaisie manuelle des données.", ans:true,
+    expl:"VRAI. C'est précisément le rôle d'une API : elle standardise l'échange automatique de données entre deux systèmes. Dans les SIRH, les APIs connectent notamment le Core RH, la GTA et les logiciels de paie pour garantir l'unicité des données sans ressaisie." },
+  { q:"Un biais algorithmique dans un système de tri de CVs peut se perpétuer et s'amplifier si les données d'entraînement reflètent des discriminations historiques.", ans:true,
+    expl:"VRAI. Les algorithmes de ML apprennent à partir des données existantes. Si ces données reflètent des biais passés (surreprésentation de certains profils), le modèle reproduira et amplifiera ces discriminations. La gouvernance des données et l'audit des algorithmes RH sont essentiels." },
+  { q:"L'Offboarding n'a d'impact que sur l'aspect administratif (clôture des accès, solde de tout compte) et n'a pas d'effet sur la marque employeur.", ans:false,
+    expl:"FAUX. Un Offboarding soigné impacte directement la marque employeur : les anciens collaborateurs deviennent des ambassadeurs (ou détracteurs) publics sur LinkedIn et Glassdoor. L'entretien de départ fournit aussi des données précieuses pour réduire le turnover futur." },
+  { q:"La GTA (Gestion des Temps et Absences) est un module périphérique optionnel dans un SIRH — les entreprises peuvent s'en passer facilement.", ans:false,
+    expl:"FAUX. La GTA est un module central car elle alimente directement le calcul de la paie (heures supplémentaires, absences, congés). Sans GTA fiable, les erreurs de paie se multiplient — le taux d'erreur acceptable en paie est inférieur à 2%. Elle est aussi essentielle pour la conformité légale (durée du travail, repos obligatoires)." },
+  { q:"Le BPMN (Business Process Model and Notation) est une norme de représentation des processus lisible à la fois par les équipes métier et les équipes IT.", ans:true,
+    expl:"VRAI. C'est précisément la force du BPMN : une notation standardisée internationalement qui permet aux directions RH (métier) et aux DSI (technique) de travailler sur une représentation commune des processus avant toute digitalisation ou automatisation." },
+  { q:"L'Onboarding d'un collaborateur se termine officiellement à la fin de sa première semaine dans l'entreprise.", ans:false,
+    expl:"FAUX. Un Onboarding efficace s'étend généralement de J-30 (avant l'arrivée) à J+90 voire J+365 pour certains processus d'intégration. Arrêter à J+5 est l'une des erreurs les plus coûteuses : études montrent qu'un mauvais onboarding génère 45% de turnover à 1 an." },
+  { q:"Le Prompt Magic consiste à demander à l'IA de poser des questions de clarification avant de traiter une demande, pour garantir un résultat aligné à 95% avec le besoin réel.", ans:true,
+    expl:"VRAI. C'est la définition exacte du Prompt Magic : 'Pose-moi des questions te permettant d'être sûr à 95% de réussir ta mission.' Cette technique inverse la logique habituelle — au lieu d'affiner le prompt soi-même, on délègue la clarification à l'IA, ce qui accélère significativement l'itération." },
+];
+
+// ═══════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-.5); }
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+//  CAS 1 — 5 rounds × 10 pairs
+// ═══════════════════════════════════════════════════════
+let c1Round = 0;
+let c1Scores = 0;
+let c1Selected = null;
+let c1Rounds = [];
+let c1RoundScore = 0;
+const C1_TOTAL = 50;
+const ROUND_SIZE = 10;
+
+function buildCas1(){
+  const shuffledAll = shuffle(ALL_PAIRS);
+  c1Rounds = [];
+  for(let i=0;i<5;i++) c1Rounds.push(shuffledAll.slice(i*ROUND_SIZE,(i+1)*ROUND_SIZE));
+  c1Round=0; c1Scores=0; c1RoundScore=0; c1Selected=null;
+  document.getElementById('res1').classList.remove('show');
+  renderRound();
+  updateScore1();
+}
+
+function renderRound(){
+  const pairs = c1Rounds[c1Round];
+  const defList = document.getElementById('def-list');
+  const termList = document.getElementById('term-list');
+  defList.innerHTML=''; termList.innerHTML='';
+  document.getElementById('c1-round-badge').textContent=`🏁 Round ${c1Round+1} / 5`;
+  document.getElementById('c1-round-msg').textContent=`${c1RoundScore}/${ROUND_SIZE} sur ce round`;
+  c1RoundScore=0;
+
+  const sDefs = shuffle(pairs);
+  const sTerms = shuffle(pairs);
+
+  sDefs.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='def-item';
+    d.dataset.term=p.term;
+    d.innerHTML=`<span class="famille-tag ${p.fam}">${p.famLabel}</span><br>${p.def}`;
+    d.onclick=()=>handleDefClick(d);
+    defList.appendChild(d);
+  });
+  sTerms.forEach(p=>{
+    const t=document.createElement('div');
+    t.className='term-item';
+    t.dataset.term=p.term;
+    t.textContent=p.term;
+    t.onclick=()=>handleTermClick(t);
+    termList.appendChild(t);
+  });
+}
+
+function handleTermClick(el){
+  if(el.classList.contains('used')) return;
+  document.querySelectorAll('.term-item').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  c1Selected=el.dataset.term;
+}
+
+function handleDefClick(el){
+  if(el.classList.contains('matched-ok')) return;
+  if(!c1Selected){
+    el.style.animation='shake .3s';
+    setTimeout(()=>el.style.animation='',400);
+    return;
+  }
+  const ok = el.dataset.term===c1Selected;
+  if(ok){
+    el.classList.add('matched-ok');
+    document.querySelectorAll('.term-item').forEach(t=>{
+      if(t.dataset.term===c1Selected){ t.classList.add('used'); t.classList.remove('selected'); }
+    });
+    c1Scores++; c1RoundScore++;
+    c1Selected=null;
+    updateScore1();
+    // check round complete
+    const remaining = document.querySelectorAll('.def-item:not(.matched-ok)').length;
+    if(remaining===0) nextRound();
+  } else {
+    el.classList.add('matched-err');
+    setTimeout(()=>el.classList.remove('matched-err'),600);
+    document.querySelectorAll('.term-item').forEach(e=>e.classList.remove('selected'));
+    c1Selected=null;
+  }
+}
+
+function nextRound(){
+  c1Round++;
+  if(c1Round>=5){
+    showResult1();
+  } else {
+    document.getElementById('c1-round-msg').textContent=`✅ Round ${c1Round} terminé ! Prochain round dans 2s...`;
+    setTimeout(renderRound, 1800);
+  }
+}
+
+function updateScore1(){
+  document.getElementById('c1-score').textContent=c1Scores;
+  const pct=Math.round(c1Scores/C1_TOTAL*100);
+  document.getElementById('c1-bar').style.width=pct+'%';
+  document.getElementById('c1-pct').textContent=pct+'%';
+}
+
+function showResult1(){
+  const panel=document.getElementById('res1');
+  panel.classList.add('show');
+  document.getElementById('res1-score').textContent=c1Scores+'/'+C1_TOTAL;
+  const pct=Math.round(c1Scores/C1_TOTAL*100);
+  const msgs=[
+    [90,'🏆 Maîtrise expert ! Vocabulaire SIRH pleinement intégré.'],
+    [75,'✅ Très bien ! Révisez les familles où vous avez hésité.'],
+    [60,'📚 Bien, mais certaines définitions méritent approfondissement.'],
+    [0,'💡 Consultez le Glossaire puis retentez les rounds manqués.']
+  ];
+  const msg=msgs.find(([k])=>pct>=k);
+  document.getElementById('res1-msg').textContent=msg[1];
+}
+
+function revealRound(){
+  document.querySelectorAll('.def-item:not(.matched-ok)').forEach(el=>{
+    el.classList.add('matched-ok');
+    const s=document.createElement('div');
+    s.className='corrige-answer';
+    s.textContent='✓ '+el.dataset.term;
+    el.appendChild(s);
+    c1Scores++; c1RoundScore++;
+  });
+  document.querySelectorAll('.term-item:not(.used)').forEach(el=>el.classList.add('used'));
+  updateScore1();
+  setTimeout(()=>{
+    c1Round++;
+    if(c1Round>=5) showResult1();
+    else renderRound();
+  },1200);
+}
+
+function resetCas1(){ buildCas1(); }
+
+// ═══════════════════════════════════════════════════════
+//  CAS 2 — IDENTIFICATION
+// ═══════════════════════════════════════════════════════
+const C2_TERMS = ALL_PAIRS.map(p=>p.term).concat(['🔍 Situation intruse']);
+let c2Scores=0;
+const C2_TOTAL=SITUATIONS.length;
+
+function buildCas2(){
+  c2Scores=0;
+  document.getElementById('res2').classList.remove('show');
+  updateScore2();
+
+  // Bank
+  const bank=document.getElementById('bank2');
+  bank.innerHTML='';
+  ALL_PAIRS.map(p=>p.term).forEach(t=>{
+    const chip=document.createElement('span');
+    chip.className='term-chip';
+    chip.textContent=t;
+    bank.appendChild(chip);
+  });
+
+  const tbody=document.getElementById('sit-body');
+  tbody.innerHTML='';
+  const shuffled=shuffle(SITUATIONS);
+
+  shuffled.forEach((s,i)=>{
+    const tr=document.createElement('tr');
+    tr.className='situation-row';
+    tr.dataset.ans=s.ans;
+    tr.dataset.intrus=s.intrus;
+    let opts=`<option value="">— Sélectionnez —</option><option value="🔍 Situation intruse">🔍 Situation intruse</option>`;
+    ALL_PAIRS.map(p=>p.term).forEach(t=>{ opts+=`<option value="${t}">${t}</option>`; });
+    tr.innerHTML=`
+      <td>${s.intrus?'<span class="intrus-badge">🔍 À identifier</span><br>':''}${s.sit}</td>
+      <td>
+        <select class="term-select" onchange="checkSit(this,'${s.ans}',${s.intrus})">${opts}</select>
+        <div class="feedback-row"></div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function checkSit(sel,ans,isIntrus){
+  if(!sel.value) return;
+  sel.disabled=true;
+  const row=sel.closest('tr');
+  const fb=sel.nextElementSibling;
+  const ok=isIntrus ? sel.value==='🔍 Situation intruse' : sel.value===ans;
+  if(ok){
+    sel.classList.add('correct'); row.classList.add('correct');
+    fb.className='feedback-row show ok';
+    fb.textContent=isIntrus?'✅ Bonne détection de l\'intruse !':'✅ Correct — "'+ans+'" est bien le concept illustré.';
+    c2Scores++;
+  } else {
+    sel.classList.add('incorrect'); row.classList.add('incorrect');
+    fb.className='feedback-row show err';
+    fb.textContent=isIntrus?'❌ Il s\'agit bien d\'une situation intruse.':'❌ Attendu : "'+ans+'".';
+  }
+  updateScore2();
+}
+
+function updateScore2(){
+  document.getElementById('c2-score').textContent=c2Scores;
+  const pct=Math.round(c2Scores/C2_TOTAL*100);
+  document.getElementById('c2-bar').style.width=pct+'%';
+  document.getElementById('c2-pct').textContent=pct+'%';
+}
+
+function revealAll2(){
+  document.querySelectorAll('#sit-body tr').forEach(tr=>{
+    const sel=tr.querySelector('.term-select');
+    if(sel.disabled) return;
+    const ans=tr.dataset.ans; const isIntrus=tr.dataset.intrus==='true';
+    sel.value=isIntrus?'🔍 Situation intruse':ans;
+    sel.classList.add('correct'); tr.classList.add('correct'); sel.disabled=true;
+    const fb=sel.nextElementSibling;
+    fb.className='feedback-row show ok';
+    fb.textContent='→ '+sel.value;
+    c2Scores++;
+  });
+  updateScore2();
+  document.getElementById('res2').classList.add('show');
+  document.getElementById('res2-score').textContent=c2Scores+'/'+C2_TOTAL;
+  document.getElementById('res2-msg').textContent='Corrigé complet. Analysez les situations où vous avez hésité.';
+}
+
+function resetCas2(){ buildCas2(); }
+
+// ═══════════════════════════════════════════════════════
+//  CAS 3 — VRAI / FAUX
+// ═══════════════════════════════════════════════════════
+let c3Scores=0;
+const C3_TOTAL=QCM.length;
+
+function buildCas3(){
+  c3Scores=0;
+  document.getElementById('res3').classList.remove('show');
+  updateScore3();
+  const list=document.getElementById('qcm-list');
+  list.innerHTML='';
+  shuffle(QCM).forEach((q,i)=>{
+    const div=document.createElement('div');
+    div.className='qcm-item';
+    div.innerHTML=`
+      <p><strong>Affirmation ${i+1} :</strong> ${q.q}</p>
+      <div class="qcm-choices">
+        <button class="choice-btn" data-val="true" onclick="answerQcm(this,${q.ans},'${encodeURIComponent(q.expl)}')">✅ Vrai</button>
+        <button class="choice-btn" data-val="false" onclick="answerQcm(this,${q.ans},'${encodeURIComponent(q.expl)}')">❌ Faux</button>
+      </div>
+      <div class="qcm-feedback"></div>`;
+    list.appendChild(div);
+  });
+}
+
+function answerQcm(btn,correct,explEnc){
+  const item=btn.closest('.qcm-item');
+  const ok=btn.dataset.val==='true'===correct;
+  item.querySelectorAll('.choice-btn').forEach(b=>{
+    b.classList.add('disabled');
+    if(b.dataset.val===String(correct)) b.style.borderColor='var(--secondary)';
+  });
+  btn.classList.add(ok?'selected-ok':'selected-err');
+  if(ok) c3Scores++;
+  const fb=item.querySelector('.qcm-feedback');
+  fb.className='qcm-feedback show '+(ok?'ok':'err');
+  fb.textContent=decodeURIComponent(explEnc);
+  updateScore3();
+}
+
+function updateScore3(){
+  document.getElementById('c3-score').textContent=c3Scores;
+  const pct=Math.round(c3Scores/C3_TOTAL*100);
+  document.getElementById('c3-bar').style.width=pct+'%';
+  document.getElementById('c3-pct').textContent=pct+'%';
+}
+
+function revealAll3(){
+  document.querySelectorAll('.qcm-item').forEach(item=>{
+    item.querySelectorAll('.choice-btn').forEach(b=>b.classList.add('disabled'));
+    const fb=item.querySelector('.qcm-feedback');
+    if(!fb.classList.contains('show')){
+      fb.className='qcm-feedback show ok';
+      fb.textContent='→ Répondez pour voir l\'explication.';
+    }
+  });
+  document.getElementById('res3').classList.add('show');
+  document.getElementById('res3-score').textContent=c3Scores+'/'+C3_TOTAL;
+  document.getElementById('res3-msg').textContent='Corrigé affiché. Relisez les explications des affirmations fausses.';
+}
+
+function resetCas3(){ buildCas3(); }
+
+// ═══════════════════════════════════════════════════════
+//  GLOSSAIRE
+// ═══════════════════════════════════════════════════════
+function buildGlossaire(){
+  const cont=document.getElementById('gloss-content');
+  const families=[...new Set(ALL_PAIRS.map(p=>p.famLabel))];
+  families.forEach(fam=>{
+    const pairs=ALL_PAIRS.filter(p=>p.famLabel===fam);
+    const fCode=pairs[0].fam;
+    const h=document.createElement('h3');
+    h.style.cssText='font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin:24px 0 12px';
+    h.textContent='📂 Famille — '+fam+' ('+pairs.length+' termes)';
+    cont.appendChild(h);
+    const grid=document.createElement('div');
+    grid.className='glossary-strip';
+    pairs.forEach(p=>{
+      const card=document.createElement('div');
+      card.className='gloss-card';
+      card.innerHTML=`<div class="gloss-term"><span class="famille-tag ${fCode}">${p.famLabel}</span><br>${p.term}</div><div class="gloss-def">${p.def}</div>`;
+      grid.appendChild(card);
+    });
+    cont.appendChild(grid);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+buildCas1();
+buildCas2();
+buildCas3();
+buildGlossaire();
+</script>
+</body>
+</html>
