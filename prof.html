@@ -815,8 +815,8 @@ function buildCas3(){
     div.innerHTML=`
       <p><strong>Affirmation ${i+1} :</strong> ${q.q}</p>
       <div class="qcm-choices">
-        <button class="choice-btn" data-val="true" onclick="answerQcm(this,${q.ans},'${encodeURIComponent(q.expl)}')">✅ Vrai</button>
-        <button class="choice-btn" data-val="false" onclick="answerQcm(this,${q.ans},'${encodeURIComponent(q.expl)}')">❌ Faux</button>
+        <button class="choice-btn" data-val="true" onclick="answerQcm(this,${q.ans},'${encodeURIComponent(q.expl).replace(/'/g,'%27')}')">✅ Vrai</button>
+        <button class="choice-btn" data-val="false" onclick="answerQcm(this,${q.ans},'${encodeURIComponent(q.expl).replace(/'/g,'%27')}')">❌ Faux</button>
       </div>
       <div class="qcm-feedback"></div>`;
     list.appendChild(div);
